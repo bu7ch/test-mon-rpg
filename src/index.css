@@ -1,0 +1,374 @@
+/* 🎨 Thème du cours : « La Machine a ton numéro »
+   Copie ce fichier à la place de src/index.css : il remplace le style du template Vite.
+   Tu n'as RIEN à comprendre ici : c'est juste pour que la taverne soit belle.
+   (Les polices viennent de Google Fonts : il faut Internet la première fois.) */
+
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700;800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap");
+
+:root {
+  color-scheme: dark;
+
+  /* Palette : un écran de surveillance de nuit. Le jaune signale ce qui est suivi ou actif,
+     le rouge ce qui est en danger, le blanc ce qui est stable. */
+  --void: #07080a;
+  --panel: #0e1013;
+  --panel-raised: #15181d;
+  --line: #262a31;
+  --line-strong: #3a3f47;
+  --signal: #ffd600;
+  --signal-ink: #07080a;
+  --threat: #ff3b3b;
+  --threat-text: #ff8a8a;
+  --text: #e8eaee;
+  --muted: #c9ced6;
+  --label: #9aa0aa;
+  --cell-off: #1d2026;
+
+  /* Polices choisies pour la lisibilité : Atkinson Hyperlegible distingue nettement
+     les lettres faciles à confondre (I l 1, O 0), utile quand on recopie du code. */
+  --font-display: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
+  --font-body: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, monospace;
+
+  --bracket: 16px; /* longueur des crochets d'angle */
+  --cam: "CAM 02"; /* numéro de caméra de l'en-tête : chaque chapitre le change dans son App.css */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--signal);
+  scrollbar-color: var(--line-strong) var(--void);
+  scrollbar-width: thin;
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--signal-ink);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--void);
+  /* lignes de balayage de l'écran, très discrètes */
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+  color: var(--text);
+  caret-color: var(--signal);
+}
+
+#root {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 2.5rem) clamp(1rem, 4vw, 1.5rem) 3rem;
+  box-sizing: border-box;
+}
+
+/* ---------- En-tête : un flux caméra en direct ---------- */
+
+header {
+  padding-bottom: 1.25rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+header::before {
+  content: "● EN DIRECT · " var(--cam) " · OBSERVATION" / "";
+  display: block;
+  margin-bottom: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--label);
+}
+
+/* ---------- Titres ---------- */
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+  /* la police condensée a des espaces très fines : on les élargit pour que l'emoji ne colle pas au nom */
+  word-spacing: 0.15em;
+  color: var(--text);
+}
+
+h1 {
+  font-size: clamp(2.3rem, 7vw, 4rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: 0;
+  margin: 0 0 0.6rem;
+}
+
+h2 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+  margin: 0 0 0.35rem;
+}
+
+h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+p {
+  margin: 0 0 0.75rem;
+  max-width: 70ch;
+}
+
+.subtitle {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+}
+
+/* Dans l'en-tête, c'est le filet du bas qui fait la séparation */
+header .subtitle {
+  margin-bottom: 0.25rem;
+}
+
+/* Des boutons dans l'en-tête gardent un peu d'air quand ils passent à la ligne */
+header button {
+  margin: 0.25rem 0.5rem 0.25rem 0;
+}
+
+/* ---------- Panneau : un écran de surveillance, quatre crochets d'angle ----------
+   Les crochets sont dessinés par ::before ; leur couleur suit --edge (blanc = stable,
+   jaune = suivi, rouge = danger). */
+
+.card {
+  --edge: var(--text);
+  position: relative;
+  margin: 1.25rem 0;
+  padding: 1.4rem 1.5rem 1.5rem;
+  background-color: var(--panel);
+  background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px);
+  border: 1px solid var(--line);
+  transition: border-color 0.25s var(--ease-out), opacity 0.3s var(--ease-out);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  --b: linear-gradient(var(--edge), var(--edge));
+  background:
+    var(--b) top left / var(--bracket) 2px no-repeat,
+    var(--b) top left / 2px var(--bracket) no-repeat,
+    var(--b) top right / var(--bracket) 2px no-repeat,
+    var(--b) top right / 2px var(--bracket) no-repeat,
+    var(--b) bottom left / var(--bracket) 2px no-repeat,
+    var(--b) bottom left / 2px var(--bracket) no-repeat,
+    var(--b) bottom right / var(--bracket) 2px no-repeat,
+    var(--b) bottom right / 2px var(--bracket) no-repeat;
+}
+
+.card ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+li::marker {
+  color: var(--signal);
+}
+
+em {
+  font-style: normal;
+  color: var(--label);
+}
+
+/* ---------- Barre de santé : dix segments, comptés ---------- */
+
+.bar {
+  height: 12px;
+  margin: 0.6rem 0 1rem;
+  background: var(--cell-off);
+  -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%);
+  mask-image: repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%);
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--text);
+  transition: width 0.5s var(--ease-out);
+  /* à l'apparition d'une carte, les segments s'allument de gauche à droite */
+  animation: cells-in 0.8s var(--ease-out) both;
+}
+
+@keyframes cells-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* Santé critique : crochets et segments passent au rouge (le texte d'alerte l'accompagne toujours) */
+.card:has(.warning) {
+  --edge: var(--threat);
+}
+
+.card:has(.warning) .bar-fill {
+  background: var(--threat);
+}
+
+.warning {
+  display: inline-block;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--threat);
+  color: var(--threat-text);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ---------- État K.O. : une étiquette rouge, des crochets rouges ---------- */
+
+.card.ko {
+  --edge: var(--threat);
+  border-color: rgba(255, 59, 59, 0.45);
+}
+
+.card.ko::after {
+  content: "K.O." / "";
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
+  padding: 0.1rem 0.5rem;
+  background: var(--threat);
+  color: var(--signal-ink);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.card.ko h2 {
+  color: var(--muted);
+}
+
+/* ---------- Boutons : des rectangles nets ; un seul plein, le jaune ---------- */
+
+button {
+  appearance: none;
+  margin: 0;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), transform 0.15s var(--ease-out);
+}
+
+button:hover:not(:disabled) {
+  background: var(--panel-raised);
+  border-color: var(--signal);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Le principal : tout bouton d'envoi de formulaire */
+button[type="submit"] {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--signal-ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+button[type="submit"]:hover:not(:disabled) {
+  background: #ffe34d;
+  border-color: #ffe34d;
+}
+
+/* Désactivé : barré et en retrait, jamais seulement grisé */
+button:disabled,
+button[type="submit"]:disabled {
+  background: transparent;
+  border-color: var(--line-strong);
+  color: var(--label);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+/* ---------- Champs ---------- */
+
+label {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+input,
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--void);
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  min-height: 44px;
+  padding: 0.45rem 0.8rem;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+input::placeholder {
+  color: var(--label);
+}
+
+input:focus,
+select:focus {
+  border-color: var(--signal);
+}
+
+/* ---------- Pied de page : la fin du flux ---------- */
+
+footer {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--label);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+footer p {
+  margin: 0 auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
